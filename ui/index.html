@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0a2540">
+<meta name="description" content="Mainframe Academy course registration workspace for COBOL, Db2, CICS and Java courses.">
+<link rel="icon" href="data:,">
+<title>Course registration · Mainframe Academy</title>
+<style>
+:root{--page:#f3f5f9;--surface:#fff;--surface-2:#f8fafc;--ink:#12233c;--ink-2:#263a55;--muted:#5c6d84;--muted-2:#586980;
+  --line:#dce3ed;--line-strong:#c5d0df;--navy:#0a2540;--navy-2:#123a63;--blue:#155eef;--blue-dark:#0b46bd;
+  --blue-soft:#edf3ff;--blue-border:#b9cbff;--green:#0b6b46;--green-soft:#e5f6ed;--green-border:#a7ddc5;
+  --amber:#875000;--amber-soft:#fff4d8;--amber-border:#eed19a;--red:#a82a1e;--red-soft:#fdecea;--red-border:#f0bdb7;
+  --shadow:0 1px 2px rgba(14,31,52,.05);--shadow-lg:0 16px 46px rgba(14,31,52,.12);--radius:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:112px}
+body{margin:0;color:var(--ink);font:14.5px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(920px 420px at 88% -12%,#e7eefb 0,transparent 62%),var(--page)}
+body.menu-open{overflow:hidden}
+h1,h2,h3,h4,p,ul,ol,dl,dd,dt{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.skip-link{position:fixed;left:18px;top:-80px;z-index:100;padding:10px 16px;border-radius:8px;background:#fff;color:var(--navy);font-weight:650;box-shadow:var(--shadow-lg);transition:top .18s ease}
+.skip-link:focus{top:12px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px}
+.muted{color:var(--muted)}
+.mono{font-family:"Cascadia Mono","SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+
+/* masthead */
+.site-head{position:sticky;top:0;z-index:50}
+.utility{background:var(--navy);color:#b9c8da;font-size:11px}
+.utility-in{max-width:1320px;margin:0 auto;padding:0 28px;height:32px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.utility-left,.utility-right{display:flex;align-items:center;gap:13px;min-width:0;white-space:nowrap}
+.utility-left b{color:#eef4fb;font-weight:600;letter-spacing:.02em}
+.utility-left i{width:1px;height:12px;background:#36536f}
+.util-sep{width:1px;height:11px;background:#36536f}
+.utility .live{display:inline-flex;align-items:center;gap:5px;color:#a9e6c9}
+.utility .live::before{content:"";width:6px;height:6px;border-radius:50%;background:#48c78e;box-shadow:0 0 0 3px rgba(72,199,142,.12)}
+.utility time{font-family:"Cascadia Mono",Consolas,monospace;color:#d8e3ee;font-size:11px;min-width:34px;text-align:right}
+.masthead{background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.masthead-in{max-width:1320px;margin:0 auto;padding:0 28px;height:66px;display:flex;align-items:center;gap:30px;position:relative}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+.brand-mark{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--navy);color:#fff;font:700 13px/1 "Cascadia Mono",Consolas,monospace;letter-spacing:-.04em;overflow:hidden}
+.brand-mark::after{content:"";position:absolute;left:6px;right:6px;bottom:5px;height:2px;border-radius:2px;background:var(--blue)}
+.brand-mark::before{content:"";position:absolute;right:-18px;top:-18px;width:38px;height:38px;border:1px solid rgba(255,255,255,.22);border-radius:50%}
+.brand-copy{display:flex;flex-direction:column;line-height:1.15}
+.brand-copy b{font-size:12.5px;font-weight:750;letter-spacing:.055em;color:var(--navy)}
+.brand-copy span{margin-top:3px;font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted-2)}
+.main-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+.main-nav a{position:relative;padding:10px 11px;border-radius:7px;text-decoration:none;font-size:12.5px;font-weight:550;color:var(--muted);white-space:nowrap}
+.main-nav a:hover{background:var(--surface-2);color:var(--ink)}
+.main-nav a.active{color:var(--navy);background:var(--blue-soft)}
+.main-nav a.active::after{content:"";position:absolute;left:11px;right:11px;bottom:2px;height:2px;border-radius:2px;background:var(--blue)}
+.header-actions{display:flex;align-items:center;gap:10px;flex:none}
+.system-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--green-border);border-radius:6px;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:650;white-space:nowrap}
+.system-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.menu-btn{display:none;position:relative;width:40px;height:40px;border:1px solid var(--line);border-radius:7px;background:#fff;padding:0;place-items:center}
+.menu-btn span,.menu-btn::before,.menu-btn::after{content:"";display:block;width:16px;height:1.5px;border-radius:2px;background:var(--navy);margin:3px auto}
+.menu-btn[aria-expanded="true"] span{opacity:0}
+.menu-btn[aria-expanded="true"]::before,.menu-btn[aria-expanded="true"]::after{position:absolute;left:50%;top:50%;margin:0;transform-origin:center}
+.menu-btn[aria-expanded="true"]::before{transform:translate(-50%,-50%) rotate(45deg)}
+.menu-btn[aria-expanded="true"]::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.scrim{position:fixed;inset:98px 0 0;z-index:35;background:rgba(8,24,41,.28);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .18s ease}
+.scrim.show{opacity:1;pointer-events:auto}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 14px;border:1px solid var(--line-strong);border-radius:7px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:650;white-space:nowrap;transition:border-color .15s,background .15s,box-shadow .15s}
+.btn:hover{border-color:var(--blue)}.btn:disabled{opacity:.55}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue-dark);border-color:var(--blue-dark)}
+.btn-secondary{background:var(--surface);color:var(--navy)}
+.btn-quiet{border-color:transparent;background:transparent;color:var(--blue-dark);min-height:28px;padding:0 6px;font-size:11.5px}
+.btn-quiet:hover{background:var(--blue-soft);border-color:var(--blue-border)}
+.btn-sm{min-height:34px;padding:0 11px;font-size:11.5px}
+.link{display:inline-flex;align-items:center;min-height:24px;border:0;background:none;padding:0;color:var(--blue-dark);font-size:11px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+
+/* intro */
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 374px;gap:40px;align-items:center;padding:34px 0 26px}
+.eyebrow{display:flex;align-items:center;gap:9px;margin-bottom:12px;color:var(--blue-dark);font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase}
+.eyebrow::before{content:"";width:24px;height:1.5px;background:var(--blue)}
+h1{font-size:clamp(36px,4vw,50px);font-weight:680;line-height:1.04;letter-spacing:-.038em;color:var(--navy);max-width:680px}
+.lede{max-width:640px;margin-top:14px;font-size:14px;line-height:1.65;color:var(--muted)}
+.intro-notes{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;color:var(--ink-2);font-size:11.5px;font-weight:550}
+.intro-notes span{display:inline-flex;align-items:center;gap:6px}
+.intro-notes span::before{content:"\2713";display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:800}
+.learner-card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:var(--radius);padding:17px 18px 14px;box-shadow:var(--shadow)}
+.profile-top{display:flex;align-items:center;gap:11px}
+.avatar{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--blue-soft);border:1px solid var(--blue-border);color:var(--blue-dark);font:750 12px/1 "Cascadia Mono",Consolas,monospace}
+.profile-id{min-width:0;line-height:1.3}
+.profile-id span{display:block;font-size:11px;font-weight:650;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.profile-id b{display:block;margin-top:3px;font-size:12.5px;font-weight:750;letter-spacing:.025em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-id small{display:block;font-family:"Cascadia Mono",Consolas,monospace;font-size:11px;color:var(--muted)}
+#pvBadge{margin-left:auto}
+.profile-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:13px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.profile-stats div{padding:9px 0;border-right:1px solid var(--line);text-align:center}
+.profile-stats div:last-child{border-right:0}
+.profile-stats span{display:block;font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.profile-stats b{display:block;margin-top:1px;font:700 18px/1.1 "Cascadia Mono",Consolas,monospace;color:var(--ink)}
+.profile-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:11px;color:var(--muted)}
+.profile-foot .ok{color:var(--green);font-weight:650}.profile-foot .bad{color:var(--red);font-weight:650}
+
+/* snapshot */
+.snapshot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden;box-shadow:var(--shadow);margin-bottom:24px}
+.stat{padding:15px 19px;border-right:1px solid var(--line);min-width:0}
+.stat:last-child{border-right:0}
+.stat > span{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.stat b{display:inline-block;margin-top:3px;font:700 27px/1.1 "Cascadia Mono",Consolas,monospace;letter-spacing:-.055em;color:var(--navy)}
+.stat small{display:block;margin-top:2px;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat small i{font-style:normal;color:var(--ink-2);font-weight:650}
+.stat-seats b{color:var(--blue-dark)}
+.progress{height:5px;margin-top:9px;border-radius:99px;background:#e4eaf4;overflow:hidden}
+.progress i{display:block;height:100%;width:0;border-radius:99px;background:var(--blue);transition:width .35s ease}
+
+/* workspace */
+.workspace{display:grid;grid-template-columns:382px minmax(0,1fr);gap:22px;align-items:start}
+.left-column{min-width:0;display:grid;gap:18px;align-content:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.catalog{padding:17px}
+.card-title{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.kicker{font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-dark);margin-bottom:4px}
+.card h2{font-size:19px;font-weight:680;line-height:1.2;letter-spacing:-.018em;color:var(--navy)}
+.count-pill{flex:none;padding:4px 7px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);font:600 11px/1.1 "Cascadia Mono",Consolas,monospace;color:var(--muted-2);white-space:nowrap}
+.search-box{position:relative;margin-top:14px}
+.search-box svg{position:absolute;left:11px;top:50%;width:14px;height:14px;transform:translateY(-50%);stroke:var(--muted-2);fill:none;stroke-width:1.8}
+.search-box input{width:100%;height:38px;padding:0 38px 0 33px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;font-size:11.5px;outline:none}
+.search-box input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,94,239,.12)}
+.search-box kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);padding:2px 5px;border:1px solid var(--line);border-radius:3px;background:var(--surface-2);font:600 11px/1.2 "Cascadia Mono",Consolas,monospace;color:var(--muted-2)}
+.filter-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.chips button{padding:4px 7px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--muted);font-size:11px;font-weight:600;transition:all .15s}
+.chips button:hover{border-color:var(--line-strong);color:var(--ink)}
+.chips button[aria-pressed="true"]{border-color:var(--navy);background:var(--navy);color:#fff}
+.chips .n{margin-left:4px;font-family:"Cascadia Mono",Consolas,monospace;font-size:11px;opacity:.72}
+.sort-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-2)}
+.sort-row select{max-width:190px;height:29px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);font-size:11px;font-weight:550;text-transform:none;letter-spacing:0}
+.course-list{display:grid;gap:5px;margin-top:11px;max-height:568px;overflow:auto;padding-right:2px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+.course-list::-webkit-scrollbar{width:5px}.course-list::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:9px}
+.course-item{width:100%;padding:10px 11px;border:1px solid transparent;border-radius:7px;background:var(--surface-2);text-align:left;transition:background .15s,border-color .15s,box-shadow .15s}
+.course-item:hover{background:#f1f6ff;border-color:var(--blue-border)}
+.course-item[aria-pressed="true"]{border-color:var(--blue-border);background:var(--blue-soft);box-shadow:inset 3px 0 0 var(--blue)}
+.ci-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ci-code{font:600 11px/1.2 "Cascadia Mono",Consolas,monospace;color:var(--muted-2);letter-spacing:.05em}
+.ci-title{display:block;margin:4px 0 1px;font-size:12.5px;font-weight:700;line-height:1.3;color:var(--ink)}
+.ci-meta{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-meta i{font-style:normal;color:var(--muted-2);padding:0 3px}
+.ci-bottom{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:11px;color:var(--muted)}
+.ci-bottom b{color:var(--ink-2);font-weight:700}
+.ci-bottom .mine{margin-left:auto;color:var(--blue-dark);font-weight:700}
+.list-note{margin-top:10px;font-size:11px;color:var(--muted-2)}
+
+/* detail */
+.detail-column{min-width:0;display:grid;gap:18px}
+.detail{padding:20px 22px 18px;overflow:hidden}
+.detail-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.detail-top>div:first-child{flex:1 1 260px;min-width:0}
+.detail-kicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.detail-kicker .code{font-family:"Cascadia Mono",Consolas,monospace;color:var(--blue-dark)}
+.detail-kicker .divider{width:12px;height:1px;background:var(--line-strong)}
+.detail-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.detail h2{max-width:660px;margin-top:9px;font-size:clamp(25px,2.7vw,31px);font-weight:690;line-height:1.12;letter-spacing:-.03em;color:var(--navy)}
+.detail-sub{max-width:700px;margin-top:7px;font-size:12.5px;line-height:1.62;color:var(--muted)}
+.meta-line{display:flex;flex-wrap:wrap;gap:7px 18px;margin-top:11px;font-size:11px;color:var(--muted-2)}
+.meta-line span{display:inline-flex;align-items:center;gap:5px}
+.meta-line b{font-weight:650;color:var(--ink-2)}
+.notice{display:flex;align-items:flex-start;gap:7px;margin-top:13px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);font-size:11px;line-height:1.5;color:var(--ink-2)}
+.notice.good{border-color:var(--green-border);background:var(--green-soft);color:var(--green)}
+.notice.warn{border-color:var(--amber-border);background:var(--amber-soft);color:var(--amber)}
+.notice.bad{border-color:var(--red-border);background:var(--red-soft);color:var(--red)}
+.notice.info{border-color:var(--blue-border);background:var(--blue-soft);color:var(--blue-dark)}
+.detail-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0 0;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.fact{padding:10px 12px;border-right:1px solid var(--line);background:#fff}
+.fact:last-child{border-right:0}
+.fact span{display:block;font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2)}
+.fact b{display:block;margin-top:2px;font:700 19px/1.15 "Cascadia Mono",Consolas,monospace;color:var(--navy)}
+.fact small{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.85fr);gap:22px;margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+.mini-section + .mini-section{margin-top:15px}
+.mini-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:7px}
+.mini-head h3{font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.mini-head span{font-size:11px;color:var(--muted-2)}
+.req-list{display:flex;flex-wrap:wrap;gap:5px}
+.req{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);font-size:11px;font-weight:600;color:var(--muted)}
+.req::before{content:"\2713";font-size:11px;color:var(--green)}
+.req.missing{border-color:var(--amber-border);background:var(--amber-soft);color:var(--amber)}
+.req.missing::before{content:"\2715"}
+.req.free{border-color:var(--green-border);background:var(--green-soft);color:var(--green)}
+.seat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.seat-card{display:flex;align-items:center;gap:7px;min-width:0;padding:6px 7px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2)}
+.seat-dot{width:7px;height:7px;flex:none;border-radius:50%;background:var(--green)}
+.seat-card.free{border-style:dashed;background:#fff;color:var(--muted-2)}
+.seat-card.free .seat-dot{background:#c9d4e2}
+.seat-card.me{border-color:var(--blue-border);background:var(--blue-soft)}
+.seat-card.me .seat-dot{background:var(--blue)}
+.seat-copy{min-width:0;line-height:1.25}.seat-copy b{display:block;font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seat-copy small{display:block;font-size:11px;color:var(--muted-2)}
+.status-box{padding:14px 14px 13px;border-radius:8px;background:linear-gradient(140deg,var(--navy),#123d66);color:#fff;min-height:112px;display:flex;flex-direction:column;justify-content:center}
+.status-box span{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9db8d2}
+.status-box b{display:block;margin-top:4px;font-size:16px;font-weight:650;line-height:1.25;color:#fff}
+.status-box small{display:block;margin-top:5px;font-size:11px;line-height:1.45;color:#c2d2e2}
+.queue-preview{margin-top:9px;padding:11px 12px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2)}
+.queue-preview div{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:4px 0}
+.queue-preview div + div{border-top:1px solid var(--line)}
+.queue-preview span{font-size:11px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--muted-2)}
+.queue-preview b{font-size:11px;font-weight:650;color:var(--ink-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue-block{margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+.queue-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.queue-head h3{font-size:15px;font-weight:680;letter-spacing:-.01em;color:var(--navy)}
+.queue-head .count-pill{font-size:11px}
+.queue-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:9px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface-2)}
+.queue-stats div{padding:8px 10px;border-right:1px solid var(--line);min-width:0}
+.queue-stats div:last-child{border-right:0}
+.queue-stats span{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+.queue-stats b{display:block;margin-top:1px;font-size:11px;font-weight:650;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue-hint{margin-top:7px;font-size:11px;line-height:1.5;color:var(--muted)}
+.queue-list{display:grid;gap:4px;margin-top:8px;max-height:238px;overflow:auto;padding-right:2px}
+.queue-item{display:grid;grid-template-columns:25px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:#fff}
+.queue-item.next{border-color:var(--blue-border);background:var(--blue-soft)}
+.queue-item.you{box-shadow:inset 2px 0 0 var(--blue)}
+.queue-pos{display:grid;place-items:center;width:22px;height:22px;border:1px solid var(--line-strong);border-radius:50%;background:var(--surface-2);font:600 11px/1 "Cascadia Mono",Consolas,monospace;color:var(--muted-2)}
+.queue-item.next .queue-pos{border-color:var(--blue-border);background:#fff;color:var(--blue-dark)}
+.queue-who{min-width:0;line-height:1.25}
+.queue-who b{display:block;font-size:11px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.queue-who small{display:block;font:11px/1.3 "Cascadia Mono",Consolas,monospace;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.queue-who .why{font-family:inherit;color:var(--amber);font-weight:600}
+.queue-state{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.queue-state.eligible{color:var(--green)}.queue-state.blocked{color:var(--amber)}
+
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--line);border-radius:3px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.tag::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.85}
+.tag.open{color:var(--green);border-color:var(--green-border);background:var(--green-soft)}
+.tag.full,.tag.waitlist{color:var(--amber);border-color:var(--amber-border);background:var(--amber-soft)}
+.tag.closed{color:var(--red);border-color:var(--red-border);background:var(--red-soft)}
+.tag.neutral{color:var(--muted);border-color:var(--line);background:var(--surface-2)}
+.tag.you{color:var(--blue-dark);border-color:var(--blue-border);background:var(--blue-soft)}
+
+/* schedule + activity */
+.lower{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(260px,.82fr);gap:18px}
+.record-card,.activity-card{padding:16px 17px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;margin-top:11px;border-bottom:1px solid var(--line)}
+.tab{position:relative;border:0;border-bottom:2px solid transparent;background:none;padding:7px 8px 8px;color:var(--muted);font-size:11px;font-weight:650;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{border-bottom-color:var(--blue);color:var(--navy)}
+.tab .n{margin-left:4px;padding:1px 4px;border-radius:3px;background:var(--surface-2);font:600 11px/1.2 "Cascadia Mono",Consolas,monospace;color:var(--muted-2)}
+.tab[aria-selected="true"] .n{background:var(--blue-soft);color:var(--blue-dark)}
+.schedule-list{display:grid;gap:0;margin-top:2px}
+.schedule-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line)}
+.schedule-row:last-child{border-bottom:0}
+.sr-main{min-width:0;line-height:1.3}
+.sr-main b{display:block;font-size:11px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-main small{display:block;font:11px/1.3 "Cascadia Mono",Consolas,monospace;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.schedule-row .tag{justify-self:start}
+.schedule-empty{padding:18px 0 6px;color:var(--muted);font-size:11px;line-height:1.55}
+.schedule-empty b{display:block;color:var(--ink-2);font-size:11.5px}
+.activity-card #activityLog{display:grid;gap:0;margin-top:9px;max-height:250px;overflow:auto}
+.activity-item{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:11px;line-height:1.4}
+.activity-item:last-child{border-bottom:0}
+.activity-time{font:11px/1.4 "Cascadia Mono",Consolas,monospace;color:var(--muted-2);padding-top:1px}
+.activity-copy b{display:block;font-size:11px;font-weight:650;color:var(--ink-2)}
+.activity-copy span{display:block;color:var(--muted);word-break:break-word}
+.log-empty{padding:17px 0 4px;font-size:11px;line-height:1.55;color:var(--muted)}
+.log-empty b{color:var(--ink-2)}
+
+/* footer */
+.footer{margin-top:34px;background:var(--navy);color:#aebfd1}
+.footer-in{max-width:1320px;margin:0 auto;padding:30px 28px 20px;display:grid;grid-template-columns:1.55fr .75fr .85fr;gap:36px}
+.footer .brand-mark{width:30px;height:30px;font-size:11px;border:1px solid #36536f;background:#0c2c4d}
+.footer-brandline{display:flex;align-items:center;gap:10px}
+.footer-brandline b{display:block;color:#fff;font-size:11px;letter-spacing:.09em}
+.footer-brandline div span{display:block;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:#7f9ab4}
+.footer p{max-width:430px;margin-top:11px;font-size:11px;line-height:1.6;color:#93a8bc}
+.footer h3{margin-bottom:8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#d3e0ec}
+.footer-links{display:grid;gap:5px;font-size:11px}
+.footer-links a{text-decoration:none;color:#a9bdd0}.footer-links a:hover{color:#fff}
+.footer-links span{color:#879db2}
+.footer-bottom{border-top:1px solid #23415e}
+.footer-bottom .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:12px;padding-bottom:12px;font-size:11px;letter-spacing:.03em;color:#7c94aa}
+.footer-bottom .mono{font-size:11px;letter-spacing:.08em}
+
+/* toast */
+.toast{position:fixed;right:22px;bottom:22px;z-index:100;display:flex;align-items:center;gap:8px;max-width:410px;padding:10px 13px;border:1px solid var(--line-strong);border-left:3px solid var(--blue);border-radius:7px;background:#fff;box-shadow:var(--shadow-lg);font-size:11px;color:var(--ink-2);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .18s,transform .18s}
+.toast.show{opacity:1;transform:none}
+.toast.good{border-left-color:var(--green)}
+.toast.warn{border-left-color:var(--amber)}
+.toast.bad{border-left-color:var(--red)}
+
+/* responsive */
+@media (max-width:1180px){.intro{grid-template-columns:minmax(0,1fr) 344px;gap:26px}.workspace{grid-template-columns:354px minmax(0,1fr)}.detail-body{grid-template-columns:minmax(0,1.3fr) minmax(235px,.8fr)}}
+@media (max-width:1000px){html{scroll-padding-top:104px}.utility-in,.masthead-in{padding-left:20px;padding-right:20px}.wrap{padding-left:20px;padding-right:20px}.main-nav{display:none}.main-nav.open{display:flex;position:absolute;top:100%;left:0;right:0;z-index:50;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 14px;border-bottom:1px solid var(--line);background:#fff;box-shadow:0 14px 28px rgba(14,31,52,.12)}.main-nav.open a{padding:12px 10px;border-radius:5px;font-size:13px}.main-nav.open a.active{background:var(--blue-soft)}.main-nav.open a.active::after{display:none}.header-actions{margin-left:auto}.menu-btn{display:grid}.scrim{inset:96px 0 0}.intro{grid-template-columns:1fr;align-items:start;gap:22px;padding-top:28px}.intro h1{max-width:720px}.learner-card{max-width:560px}.workspace{display:flex;flex-direction:column;gap:18px}.left-column{display:contents}.catalog{order:1}.detail-column{order:2}.course-list{max-height:520px;overflow:auto;-webkit-overflow-scrolling:touch}.detail-body{grid-template-columns:1fr;gap:16px}.detail-side{display:grid;grid-template-columns:1fr 1fr;gap:9px}.queue-preview{margin-top:0}.lower{grid-template-columns:1fr}.activity-card #activityLog{max-height:220px}}
+@media (max-width:760px){.utility-left .util-univ,.utility-left .util-sep{display:none}.system-pill{display:none}.brand-copy b{font-size:11.5px}.snapshot{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}.intro{padding-top:24px}.intro h1{font-size:clamp(34px,8vw,42px)}.learner-card{max-width:none}.detail{padding:17px}.detail-top{gap:12px}.detail-actions{width:100%}.detail-actions .btn{flex:1}.detail-facts{grid-template-columns:1fr 1fr}.fact:nth-child(2){border-right:0}.fact:nth-child(-n+2){border-bottom:1px solid var(--line)}.detail-body{grid-template-columns:1fr}.detail-side{grid-template-columns:1fr}.queue-preview{margin-top:9px}.queue-stats{grid-template-columns:1fr 1fr 1fr}.lower{grid-template-columns:1fr}.footer-in{grid-template-columns:1.4fr .8fr .8fr;gap:22px}}
+@media (max-width:540px){.utility-in{height:30px;padding-left:14px;padding-right:14px;gap:8px}.utility{font-size:11px}.utility-left{gap:0}.utility-left b{font-size:11px}.utility-left .util-office{display:none}.utility-right{gap:8px}.masthead-in{height:60px;padding-left:14px;padding-right:14px;gap:12px}.wrap{padding-left:14px;padding-right:14px}.header-actions .btn-primary{display:none}.scrim{inset:90px 0 0}html{scroll-padding-top:96px}.intro{padding-top:21px;padding-bottom:20px}.intro h1{font-size:34px}.lede{font-size:13px}.intro-notes{gap:6px 13px;font-size:11px}.learner-card{padding:14px}.profile-id b{font-size:11px}.profile-stats span{font-size:11px}.profile-stats b{font-size:16px}.profile-foot{font-size:11px}.snapshot{grid-template-columns:1fr 1fr}.stat{padding:12px 13px}.stat b{font-size:23px}.stat small{font-size:11px;white-space:normal}.catalog{padding:14px}.card h2{font-size:17px}.detail{padding:14px}.detail h2{font-size:25px}.detail-sub{font-size:11.5px}.detail-actions .btn{font-size:11px;min-height:36px}.detail-facts{grid-template-columns:1fr 1fr}.fact{padding:8px 10px}.fact b{font-size:17px}.seat-grid{grid-template-columns:1fr 1fr}.seat-card{padding:5px}.seat-copy b{font-size:11px}.queue-list{max-height:260px;overflow:auto}.queue-item{grid-template-columns:22px minmax(0,1fr) auto;padding:6px}.queue-pos{width:20px;height:20px}.queue-head h3{font-size:14px}.lower{gap:12px}.record-card,.activity-card{padding:13px}.schedule-row{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.schedule-row .btn-quiet{grid-column:2;grid-row:2;justify-self:end}.footer-in{grid-template-columns:1fr;gap:18px;padding:24px 14px 16px}.footer-bottom .wrap{padding-left:14px;padding-right:14px;flex-direction:column;align-items:flex-start;gap:4px}.toast{left:14px;right:14px;bottom:14px;max-width:none}}
+@media (max-width:360px){.utility time{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media (max-width:360px){#sysClock{display:none}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#catalog">Skip to course catalog</a>
+<header class="site-head">
+  <div class="utility">
+    <div class="utility-in">
+      <div class="utility-left"><b>Mainframe Academy</b><i></i><span class="util-office">Office of the Registrar</span><span class="util-sep"></span><span class="util-univ">IBM z/OS learning environment</span></div>
+      <div class="utility-right"><span>Term 24.3</span><span class="util-sep"></span><span class="live">Registration open</span><time id="sysClock">--:--</time></div>
+    </div>
+  </div>
+  <div class="masthead">
+    <div class="masthead-in">
+      <a class="brand" href="#top" aria-label="Mainframe Academy home"><span class="brand-mark" aria-hidden="true">MF</span><span class="brand-copy"><b>MAINFRAME ACADEMY</b><span>Course registration</span></span></a>
+      <nav class="main-nav" id="nav" aria-label="Primary navigation"><a href="#catalog" class="active">Course catalog</a><a href="#detail">Course details</a><a href="#record">My record</a></nav>
+      <div class="header-actions"><span class="system-pill">Systems operational</span><button type="button" class="btn btn-primary btn-sm" id="browseBtn">Browse courses</button><button type="button" class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><span></span></button></div>
+    </div>
+  </div>
+</header>
+<div class="scrim" id="scrim" aria-hidden="true"></div>
+<main id="top">
+  <div class="wrap">
+    <section class="intro" aria-labelledby="pageTitle">
+      <div class="intro-copy">
+        <p class="eyebrow">Fall term · 24.3 · Registration open</p>
+        <h1 id="pageTitle">Course registration</h1>
+        <p class="lede">Plan your term, verify prerequisites and secure a seat. Waitlists are first-in, first-out.</p>
+        <div class="intro-notes"><span>Prerequisite checks</span><span>FIFO waitlists</span><span>Live seat counts</span></div>
+      </div>
+      <aside class="learner-card" aria-label="Registration profile">
+        <div class="profile-top"><span class="avatar" id="pvAvatar">TZ</span><div class="profile-id"><span>Signed in as</span><b id="pvName">TALHA ZAFAR</b><small id="pvId">L000000016</small></div><span class="tag open" id="pvBadge">Active</span></div>
+        <div class="profile-stats"><div><span>Active</span><b id="pvActive">02</b></div><div><span>Complete</span><b id="pvCompleted">01</b></div><div><span>Waiting</span><b id="pvWaiting">00</b></div><div><span>Eligible</span><b id="pvEligible">03</b></div></div>
+        <div class="profile-foot"><span id="pvNote">Registration available</span><button type="button" class="link" id="reset">Reset sample data</button></div>
+      </aside>
+    </section>
+
+    <section class="snapshot" aria-label="Term snapshot">
+      <article class="stat"><span>Courses offered</span><b id="stCourses">08</b><small><i id="stOpen">07</i> open · <i id="stClosed">01</i> closed</small></article>
+      <article class="stat stat-seats"><span>Open seats</span><b id="stSeats">08</b><small>of <span id="stTotal">10</span> seats in open courses</small><div class="progress" id="seatProgress" role="progressbar" aria-label="Open seats in open courses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i id="seatMeter" style="width:80%"></i></div></article>
+      <article class="stat"><span>Active enrollments</span><b id="stEnrolled">02</b><small>Across all learners</small></article>
+      <article class="stat"><span>Waitlist entries</span><b id="stWaiting">13</b><small>First-in, first-out</small></article>
+    </section>
+
+    <div class="workspace">
+      <div class="left-column">
+      <section class="card catalog" id="catalog" aria-labelledby="catalogTitle">
+        <div class="card-title"><div><p class="kicker">01 / Course catalog</p><h2 id="catalogTitle">Browse courses</h2></div><span class="count-pill" id="resultCount">08 of 08</span></div>
+        <div class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4 4"></path></svg><input id="search" type="search" placeholder="Search title, code, subject or instructor" aria-label="Search courses" autocomplete="off"><kbd>/</kbd></div>
+        <div class="filter-label"><span>Filter</span><span>Availability</span></div>
+        <div class="chips" id="filters" role="group" aria-label="Filter courses"></div>
+        <label class="sort-row" for="sort">Sort <select id="sort"><option value="id">Course code</option><option value="title">Course title</option><option value="seats">Most open seats</option><option value="waiting">Longest waitlist</option></select></label>
+        <ul class="course-list" id="courses"></ul>
+        <p class="list-note" id="count" aria-live="polite">08 of 08 courses shown</p>
+      </section>
+      </div>
+      <div class="detail-column">
+        <section class="card detail" id="detail" aria-labelledby="courseTitle">
+          <div class="detail-top"><div><div class="detail-kicker"><span class="code" id="detailCode">C0000001</span><span class="divider"></span><span id="detailCategory">COBOL</span><span class="divider"></span><span class="tag open" id="state">Open</span></div><h2 id="courseTitle">Intro to COBOL</h2><p class="detail-sub" id="about"></p><div class="meta-line"><span>Instructor <b id="instructor">A. Anderson</b></span><span>Course <b id="detailId">C0000001</b></span><span>Term <b>24.3</b></span></div></div><div class="detail-actions"><button type="button" class="btn btn-secondary" id="drop">Drop course</button><button type="button" class="btn btn-primary" id="enroll">Enroll in course</button></div></div>
+          <div class="notice info" id="banner" role="status"><span>Review the selected course below, or choose another from the catalog.</span></div>
+          <div class="detail-facts"><div class="fact"><span>Capacity</span><b id="factCapacity">2</b><small>Seats in catalogue</small></div><div class="fact"><span>Enrolled</span><b id="factEnrolled">0</b><small>Active records</small></div><div class="fact"><span>Seats open</span><b id="factAvailable">2</b><small>Ready to reserve</small></div><div class="fact"><span>Waiting</span><b id="factWaitlist">0</b><small>Queue entries</small></div></div>
+          <div class="detail-body"><div class="detail-main"><section class="mini-section"><div class="mini-head"><h3>Prerequisites</h3><span>Checked against this learner</span></div><div class="req-list" id="reqs"></div></section><section class="mini-section"><div class="mini-head"><h3>Seat inventory</h3><span id="seatTitle">0 of 2 reserved</span></div><ul class="seat-grid" id="seats"></ul></section></div><aside class="detail-side"><div class="status-box"><span>Your status</span><b id="standing">Not enrolled</b><small id="standingNote">Choose enroll to create a registration record.</small></div><div class="queue-preview"><div><span>Head of queue</span><b id="nextHead">—</b></div><div><span>Next eligible</span><b id="nextEligible">—</b></div></div></aside></div>
+          <div class="queue-block"><div class="queue-head"><h3>Waitlist order</h3><span class="count-pill" id="queueCount">00 waiting</span></div><div class="queue-stats" id="queueStats"></div><p class="queue-hint" id="queueHint"></p><ol class="queue-list" id="queue"></ol></div>
+        </section>
+        <div class="lower">
+          <section class="card record-card" id="record" aria-labelledby="recordTitle"><div class="card-title"><div><p class="kicker">02 / Learner record</p><h2 id="recordTitle">My schedule</h2></div><span class="count-pill" id="recordCount">02 active</span></div><div class="tabs" id="enrollTabs" role="tablist" aria-label="Learner record views"><button type="button" class="tab" data-tab="active" role="tab" aria-selected="true" aria-controls="enrollBody" tabindex="0">Active <span class="n" id="tabActive">0</span></button><button type="button" class="tab" data-tab="waiting" role="tab" aria-selected="false" aria-controls="enrollBody" tabindex="-1">Waiting <span class="n" id="tabWaiting">0</span></button><button type="button" class="tab" data-tab="dropped" role="tab" aria-selected="false" aria-controls="enrollBody" tabindex="-1">Dropped <span class="n" id="tabDropped">0</span></button><button type="button" class="tab" data-tab="completed" role="tab" aria-selected="false" aria-controls="enrollBody" tabindex="-1">Complete <span class="n" id="tabCompleted">0</span></button></div><div id="enrollBody" role="tabpanel" aria-label="Enrollment records"></div></section>
+          <section class="card activity-card" id="activity" aria-labelledby="activityTitle"><div class="card-title"><div><p class="kicker">03 / Activity</p><h2 id="activityTitle">Session log</h2></div><span class="count-pill" id="activityCount">0 events</span></div><ul id="activityLog"></ul></section>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+<footer class="footer"><div class="footer-in"><div><div class="footer-brandline"><span class="brand-mark" aria-hidden="true">MF</span><div><b>MAINFRAME ACADEMY</b><span>Office of the Registrar</span></div></div><p>A production-style course registration workspace built around Enterprise COBOL, Db2, CICS, Java 17 and z/OS Connect REST APIs.</p></div><div><h3>Registration</h3><div class="footer-links"><a href="#catalog">Course catalog</a><a href="#detail">Course details</a><a href="#record">My record</a></div></div><div><h3>Environment</h3><div class="footer-links"><span>Term 24.3</span><span>Db2 schema CRSREG</span><span>CICS transaction CRSR</span><span>z/OS Connect /crs/v1</span><span>Java 17 client</span></div></div></div><div class="footer-bottom"><div class="wrap"><span>Mainframe Academy · Course registration · Internal demonstration environment</span><span class="mono">COBOL / DB2 / CICS / JAVA</span></div></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="rules">
+"use strict";
+/* Rules and sample data only, no page access: ui.test.js runs this block. Mirrors CRSENAL and 02_seed.sql. */
+const LEARNERS = ["ALICE ANDERSON","BOB BROWN","CAROL CLARK","DAVID DIAZ","EVE EVANS","FRANK FOSTER","GRACE GREEN","HENRY HILL","IVY IRVING","JACK JONES","KAREN KING","LIAM LEE","MIA MOORE","NINA NASH","OMAR ORTIZ","TALHA ZAFAR"].map((name,i)=>({id:"L"+String(i+1).padStart(9,"0"), name, active:i!==5}));
+const course = (n,title,subject,cap,open,prereq,instructor,about) => ({id:"C000000"+n, title, subject, cap, open, prereq, instructor, about});
+const COURSES = [
+  course(1,"Intro to COBOL","COBOL",2,true,[],"A. Anderson","Enterprise COBOL fundamentals for z/OS applications, covering structured programs, copybooks and sequential file processing."),
+  course(2,"Advanced COBOL","COBOL",2,true,["C0000001"],"B. Brown","Callable services, COMMAREA design and Db2 access for production batch and online programs."),
+  course(3,"Db2 for z/OS","Database",1,true,["C0000002"],"C. Clark","Db2 SQL, constraints, indexes and transaction design for z/OS applications."),
+  course(4,"CICS Fundamentals","CICS",1,true,["C0000001"],"D. Diaz","CICS transactions, COMMAREA wrappers and SYNCPOINT for reliable online processing."),
+  course(5,"Java for z/OS","Java",2,true,[],"E. Evans","Java 17 HTTP clients for z/OS Connect REST APIs, including JSON handling, retries and timeout behavior."),
+  course(6,"Legacy Systems","Systems",5,false,[],"F. Foster","Legacy mainframe systems survey. Enrollment is closed for this term and no new seats are released."),
+  course(7,"Concurrency Lab","Systems",1,true,[],"G. Green","Seat-count concurrency and first-come promotion lab. Capacity is intentionally set to one seat."),
+  course(8,"Systems Programming","Systems",1,true,["C0000001"],"H. Hill","Systems programming. Demonstrates how ineligible learners are skipped while their queue positions are preserved."),
+];
+const ME = "L000000016"; // signed-in candidate; page only, not in 02_seed.sql
+const MAX_PROMOTIONS = 10;
+let completed, enrollment, waitlist, seq;
+const key = (cid,lid) => cid+"|"+lid;
+const lid = n => LEARNERS[n-1].id;
+const learnerById = id => LEARNERS.find(l=>l.id===id);
+const courseById = id => COURSES.find(c=>c.id===id);
+const enrolledIn = cid => [...enrollment].filter(([k,v])=>k.startsWith(cid+"|") && v.status==="A").map(([k])=>k.split("|")[1]);
+const queueOf = cid => waitlist.filter(w=>w.course===cid && w.status==="W").sort((a,b)=>a.seq-b.seq);
+const positionOf = (cid,id) => queueOf(cid).findIndex(w=>w.learner===id)+1;
+const addWait = (cid,id) => waitlist.push({seq:++seq, course:cid, learner:id, status:"W", skip:0, reason:""});
+function seed(){
+  completed = new Set([1,2,4,16].map(n=>key("C0000001",lid(n))));
+  enrollment = new Map([
+    [key("C0000002",ME),{status:"A",source:"D"}],
+    [key("C0000005",ME),{status:"A",source:"D"}],
+    [key("C0000007",lid(1)),{status:"A",source:"D"}],
+    [key("C0000008",lid(1)),{status:"A",source:"D"}],
+    [key("C0000005",lid(7)),{status:"D",source:"D"}],
+  ]);
+  waitlist = []; seq = 0;
+  [2,3,4,5,7,8,9,10,11].forEach(n=>addWait("C0000007",lid(n)));
+  [6,3,4,2].forEach(n=>addWait("C0000008",lid(n)));
+}
+const hasPassed = (id,cid) => completed.has(key(cid,id));
+function whyIneligible(c,id){
+  const l = learnerById(id);
+  if(!l || !l.active) return "Learner is inactive";
+  if(!c.open) return "Course is closed";
+  if(hasPassed(id,c.id)) return "Course already completed";
+  const missing = c.prereq.find(p=>!hasPassed(id,p));
+  return missing ? "Missing prerequisite "+missing : "";
+}
+/* Fill free seats in queue order; ineligible learners are skipped but keep their place. */
+function promote(c){
+  const promoted = []; let skipped = 0;
+  for(const w of queueOf(c.id)){
+    if(enrolledIn(c.id).length >= c.cap || promoted.length >= MAX_PROMOTIONS) break;
+    const reason = whyIneligible(c,w.learner);
+    if(reason){ w.skip++; w.reason = reason; skipped++; continue; }
+    w.status = "P";
+    enrollment.set(key(c.id,w.learner),{status:"A",source:"W"});
+    promoted.push(w.learner);
+  }
+  return {promoted, skipped};
+}
+const result = (code,message,promoted=[],skipped=0) => ({code, message, promoted, skipped});
+const names = ids => ids.map(id=>learnerById(id).name).join(", ");
+const skippedText = n => n ? ` Skipped ${n} ineligible, places kept.` : "";
+function enroll(id,cid){
+  const l = learnerById(id), c = courseById(cid);
+  if(!l || !c) return result("NF","Learner or course not found.");
+  if(!c.open) return result("CL","This course is closed.");
+  if(!l.active) return result("CL","This learner is inactive.");
+  if(enrollment.get(key(cid,id))?.status==="A") return result("AE","Already enrolled. Nothing changed.");
+  if(positionOf(cid,id)) return result("AW",`Already waiting at position ${positionOf(cid,id)}.`);
+  if(hasPassed(id,cid)) return result("AC","You have already completed this course.");
+  const missing = c.prereq.find(p=>!hasPassed(id,p));
+  if(missing) return result("NP",`Needs a pass in ${missing} ${courseById(missing).title}.`);
+  const {promoted, skipped} = promote(c);
+  const extra = (promoted.length ? ` Promoted first: ${names(promoted)}.` : "") + skippedText(skipped);
+  if(promoted.length < MAX_PROMOTIONS && enrolledIn(cid).length < c.cap){
+    const again = enrollment.has(key(cid,id));
+    enrollment.set(key(cid,id),{status:"A",source:"D"});
+    return result("EN",(again ? "Enrolled again." : "Enrolled.")+extra, promoted, skipped);
+  }
+  addWait(cid,id);
+  return result("WL",`Course is full. Waiting at position ${positionOf(cid,id)}.`+extra, promoted, skipped);
+}
+function drop(id,cid){
+  const l = learnerById(id), c = courseById(cid);
+  if(!l || !c) return result("NF","Learner or course not found.");
+  const row = enrollment.get(key(cid,id));
+  if(row?.status==="A"){
+    enrollment.set(key(cid,id),{status:"D",source:row.source});
+    const {promoted, skipped} = promote(c);
+    return result("DR",(promoted.length ? `Dropped. Promoted ${names(promoted)}.` : "Dropped. No eligible learner was waiting.")+skippedText(skipped), promoted, skipped);
+  }
+  const position = positionOf(cid,id);
+  if(position){
+    waitlist.find(w=>w.course===cid && w.learner===id && w.status==="W").status = "X";
+    return result("DW",`Left the waitlist from position ${position}.`);
+  }
+  return result("ND","Nothing to drop. Seats are unchanged.");
+}
+seed();
+</script>
+
+<script>
+"use strict";
+const FILTERS = {all:["All",()=>true],open:["Open",c=>c.open],free:["Seats",c=>c.open && free(c)>0],waiting:["Waitlist",c=>queueOf(c.id).length>0],closed:["Closed",c=>!c.open]};
+const TABS = {active:"Active",waiting:"Waiting",dropped:"Dropped",completed:"Complete"};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, ch=>"&#"+ch.charCodeAt(0)+";");
+const two = n => String(n).padStart(2,"0");
+const free = c => c.open ? Math.max(0,c.cap-enrolledIn(c.id).length) : 0;
+const now = () => new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+const initials = name => name.split(" ").map(w=>w[0]).join("").slice(0,2);
+const rowOf = (cid,lid) => enrollment.get(key(cid,lid));
+let selectedCourse, filter, tab, activity;
+
+function codeClass(code){ return ["EN","DR","DW"].includes(code) ? "good" : ["NP","CL","ND","AE","AW","NF","AC"].includes(code) ? "warn" : ["BRT","ER"].includes(code) ? "bad" : "info"; }
+function courseState(c){ if(!c.open) return {cls:"closed",label:"Closed"}; if(enrolledIn(c.id).length>=c.cap) return {cls:"waitlist",label:"Waitlist"}; return {cls:"open",label:"Open"}; }
+function eligibility(c,id){ return !whyIneligible(c,id) && rowOf(c.id,id)?.status!=="A" && !positionOf(c.id,id) && !completed.has(key(c.id,id)); }
+
+function toast(code,message){
+  const t = $("toast"); t.className = "toast " + codeClass(code);
+  t.innerHTML = "<span>" + esc(message) + "</span>";
+  requestAnimationFrame(()=>t.classList.add("show"));
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 4300);
+}
+function setBanner(cls,code,message){ const b=$("banner"); b.className="notice "+cls; b.innerHTML="<span>"+esc(message)+"</span>"; }
+function outcome(r, course){
+  setBanner(codeClass(r.code), r.code, r.message);
+  activity.unshift({message:r.message, where:course.title, time:now()});
+  if(activity.length > 12) activity.pop();
+  toast(r.code, r.message);
+}
+
+function start(){
+  seed(); selectedCourse="C0000001"; filter="all"; tab="active"; activity=[];
+  $("search").value=""; $("sort").value="id";
+  setBanner("info","READY","Review the selected course below, or choose another from the catalog.");
+  render();
+}
+
+function act(operation,cid){
+  const id = ME, c = courseById(cid);
+  selectedCourse = cid;
+  const r = operation(id,cid);
+  outcome(r,c);
+  render();
+}
+
+function renderProfile(){
+  const id = ME, l = learnerById(id);
+  const activeRows = [...enrollment].filter(([k,v])=>k.endsWith("|"+id) && v.status==="A");
+  const completeRows = [...completed].filter(k=>k.endsWith("|"+id));
+  const waitingRows = waitlist.filter(w=>w.learner===id && w.status==="W");
+  const eligibleCount = COURSES.filter(c=>c.open && free(c)>0 && eligibility(c,id)).length;
+  $("pvAvatar").textContent = initials(l.name);
+  $("pvName").textContent = l.name;
+  $("pvId").textContent = l.id;
+  $("pvBadge").className = "tag " + (l.active ? "open" : "closed");
+  $("pvBadge").textContent = l.active ? "Active" : "Inactive";
+  $("pvActive").textContent = two(activeRows.length);
+  $("pvCompleted").textContent = two(completeRows.length);
+  $("pvWaiting").textContent = two(waitingRows.length);
+  $("pvEligible").textContent = two(eligibleCount);
+  $("pvNote").textContent = l.active ? "Registration available" : "Registration blocked";
+  $("pvNote").className = l.active ? "ok" : "bad";
+  const openCourses = COURSES.filter(c=>c.open), openCapacity = openCourses.reduce((n,c)=>n+c.cap,0), openSeats = openCourses.reduce((n,c)=>n+free(c),0);
+  const pct = openCapacity ? Math.round(openSeats/openCapacity*100) : 0;
+  $("stCourses").textContent = two(COURSES.length);
+  $("stOpen").textContent = two(openCourses.length);
+  $("stClosed").textContent = two(COURSES.length-openCourses.length);
+  $("stSeats").textContent = two(openSeats);
+  $("stTotal").textContent = two(openCapacity);
+  $("stEnrolled").textContent = two([...enrollment].filter(([k,v])=>v.status==="A").length);
+  $("stWaiting").textContent = two(waitlist.filter(w=>w.status==="W").length);
+  $("seatMeter").style.width = pct + "%";
+  $("seatProgress").setAttribute("aria-valuenow", pct);
+  $("seatProgress").setAttribute("aria-valuetext", pct + "% of open-course seats available");
+}
+
+function renderCourses(){
+  const q = $("search").value.trim().toUpperCase(), sort = $("sort").value, id = ME;
+  const list = COURSES.filter(c=>FILTERS[filter][1](c) && [c.id,c.title,c.subject,c.instructor].join(" ").toUpperCase().includes(q));
+  list.sort((a,b)=> sort==="title" ? a.title.localeCompare(b.title) : sort==="seats" ? free(b)-free(a) : sort==="waiting" ? queueOf(b.id).length-queueOf(a.id).length : a.id.localeCompare(b.id));
+  $("filters").innerHTML = Object.keys(FILTERS).map(k=>{ const label=FILTERS[k][0], test=FILTERS[k][1]; return "<button type='button' data-filter='"+k+"' aria-pressed='"+(k===filter)+"'>"+label+" <span class='n'>"+two(COURSES.filter(test).length)+"</span></button>"; }).join("");
+  $("resultCount").textContent = two(list.length) + " of " + two(COURSES.length);
+  $("courses").innerHTML = list.length ? list.map(c=>{
+    const n=enrolledIn(c.id).length, f=free(c), qn=queueOf(c.id).length, st=courseState(c), mine=rowOf(c.id,id), pos=positionOf(c.id,id);
+    const tag = mine?.status==="A" ? "<span class='mine'>Enrolled</span>" : pos ? "<span class='mine'>Queued</span>" : completed.has(key(c.id,id)) ? "<span class='mine'>Completed</span>" : "";
+    return "<li><button type='button' class='course-item' data-course='"+c.id+"' aria-pressed='"+(c.id===selectedCourse)+"'><span class='ci-top'><span class='ci-code'>"+c.id+"</span><span class='tag "+st.cls+"'>"+st.label+"</span></span><span class='ci-title'>"+esc(c.title)+"</span><span class='ci-meta'>"+esc(c.subject)+" <i>·</i> "+esc(c.instructor)+"</span><span class='ci-bottom'><span><b>"+f+"</b> free</span><span>"+qn+" waiting</span>"+tag+"</span></button></li>";
+  }).join("") : "<li class='schedule-empty'><b>No courses match your filters.</b>Try a different search term or select All.</li>";
+  $("count").textContent = two(list.length) + " of " + two(COURSES.length) + " courses shown";
+}
+
+function renderDetail(){
+  const c = courseById(selectedCourse); if(!c) return;
+  const id = ME, l = learnerById(id), me = rowOf(c.id,id), pos = positionOf(c.id,id), st = courseState(c), queue = queueOf(c.id), done = completed.has(key(c.id,id));
+  $("courseTitle").textContent = c.title;
+  $("detailCode").textContent = c.id;
+  $("detailCategory").textContent = c.subject;
+  $("detailId").textContent = c.id;
+  $("instructor").textContent = c.instructor;
+  $("about").textContent = c.about;
+  $("state").textContent = st.label;
+  $("state").className = "tag " + st.cls;
+  $("factCapacity").textContent = c.cap;
+  $("factEnrolled").textContent = enrolledIn(c.id).length;
+  $("factAvailable").textContent = c.open ? free(c) : "—";
+  $("factWaitlist").textContent = queue.length;
+  $("reqs").innerHTML = c.prereq.length ? c.prereq.map(p=>{ const ok=completed.has(key(p,id)), pc=courseById(p); return "<span class='req "+(ok?"met":"missing")+"'>"+(ok?"Passed":"Not passed")+": "+p+" · "+esc(pc.title)+"</span>"; }).join("") : "<span class='req free'>No prerequisites</span>";
+  $("enroll").textContent = done && me?.status!=="A" && !pos ? "Course completed" : !l.active ? "Registration blocked" : !c.open ? "Course closed" : me?.status==="A" ? "Already enrolled" : pos ? "On waitlist" : free(c)>0 ? (me?.status==="D" ? "Re-enroll in course" : "Enroll in course") : "Join waitlist";
+  $("enroll").disabled = done || !l.active || !c.open || me?.status==="A" || !!pos;
+  $("drop").textContent = pos ? "Leave waitlist" : "Drop course";
+  $("drop").disabled = !(me?.status==="A" || pos);
+  const status = done && me?.status!=="A" && !pos ? "Completed" : !l.active ? "Inactive learner" : me?.status==="A" ? "Enrolled" : pos ? "Waitlisted at position "+two(pos) : me?.status==="D" ? "Dropped" : "Not enrolled";
+  const note = done && me?.status!=="A" && !pos ? "You have already passed this course." : !l.active ? "Registration is blocked for inactive learners." : me?.status==="A" ? (me.source==="W" ? "Seat assigned from the waitlist." : "Seat reserved directly.") : pos ? "Your position is preserved if you are skipped." : me?.status==="D" ? "You can enroll again if eligibility allows." : "Choose enroll to create a registration record.";
+  $("standing").textContent = status; $("standingNote").textContent = note;
+  $("seatTitle").textContent = enrolledIn(c.id).length + " of " + c.cap + " reserved";
+  const seats = enrolledIn(c.id);
+  $("seats").innerHTML = Array.from({length:c.cap},(_,i)=>{ const who=seats[i]; if(!who) return "<li class='seat-card free'><span class='seat-dot'></span><span class='seat-copy'><b>Open seat</b><small>Seat "+two(i+1)+"</small></span></li>"; const learner=learnerById(who), mine=who===id; return "<li class='seat-card "+(mine?"me":"")+"'><span class='seat-dot'></span><span class='seat-copy'><b>"+esc(learner?.name??who)+"</b><small>Seat "+two(i+1)+"</small></span></li>"; }).join("");
+  $("queueCount").textContent = two(queue.length) + " waiting";
+  const head=queue[0], nextEligibleId=(queue.find(w=>!whyIneligible(c,w.learner))||{}).learner;
+  $("nextHead").textContent = head ? (learnerById(head.learner)?.name ?? head.learner) : "—";
+  $("nextEligible").textContent = nextEligibleId ? (learnerById(nextEligibleId)?.name ?? nextEligibleId) : "—";
+  $("queueStats").innerHTML = "<div><span>Head of queue</span><b>"+(head ? esc(learnerById(head.learner)?.name ?? head.learner) : "—")+"</b></div><div><span>Next eligible</span><b>"+(nextEligibleId ? esc(learnerById(nextEligibleId)?.name ?? nextEligibleId) : "—")+"</b></div><div><span>Queued</span><b>"+two(queue.length)+"</b></div>";
+  $("queueHint").textContent = !c.open ? "Enrollment is closed. No new seats are released for this course." : !head ? "The waitlist is empty. " + free(c) + " seats are currently available." : (whyIneligible(c,head.learner) ? "Promotion begins at WAIT_SEQ " + head.seq + ". The head of the queue is ineligible and would be skipped; the position is preserved." : "Promotion begins at WAIT_SEQ " + head.seq + ". The head of the queue is eligible now.");
+  $("queue").innerHTML = queue.length ? queue.map((w,i)=>{ const wl=learnerById(w.learner), reason=whyIneligible(c,w.learner), mine=w.learner===id; return "<li class='queue-item "+(i===0?"next ":"")+(mine?"you":"")+"'><span class='queue-pos'>"+two(i+1)+"</span><span class='queue-who'><b>"+esc(wl?.name??w.learner)+(mine?" · You":"")+"</b><small>"+w.learner+" · WAIT_SEQ "+w.seq+"</small>"+(w.skip?"<small class='why'>"+(reason||w.reason||"Skipped previously")+"</small>":"")+"</span><span class='queue-state "+(w.skip?"blocked":reason?"blocked":"eligible")+"'>"+(w.skip?"skip ×"+w.skip:reason?"ineligible":"eligible")+"</span></li>"; }).join("") : "";
+}
+
+function renderEnrollments(){
+  const id = ME;
+  const activeIds = [...enrollment].filter(([k,v])=>k.endsWith("|"+id) && v.status==="A").map(([k])=>k.split("|")[0]);
+  const droppedIds = [...enrollment].filter(([k,v])=>k.endsWith("|"+id) && v.status==="D").map(([k])=>k.split("|")[0]);
+  const completeIds = [...completed].filter(k=>k.endsWith("|"+id)).map(k=>k.split("|")[0]);
+  const waiting = waitlist.filter(w=>w.learner===id && w.status==="W").sort((a,b)=>a.seq-b.seq);
+  $("tabActive").textContent = two(activeIds.length); $("tabDropped").textContent = two(droppedIds.length); $("tabWaiting").textContent = two(waiting.length); $("tabCompleted").textContent = two(completeIds.length);
+  document.querySelectorAll("#enrollTabs .tab").forEach(b=>{ const on=b.dataset.tab===tab; b.setAttribute("aria-selected",on?"true":"false"); b.tabIndex=on?0:-1; });
+  $("recordCount").textContent = two(activeIds.length) + " active";
+  let rows = "";
+  if(tab==="active"){
+    rows = activeIds.map(cid=>{ const c=courseById(cid), r=rowOf(cid,id); return "<li class='schedule-row'><div class='sr-main'><b>"+esc(c.title)+"</b><small>"+cid+" · "+(r.source==="W"?"Waitlist":"Direct")+"</small></div><span class='tag open'>Active</span><button type='button' class='btn btn-quiet' data-drop='"+cid+"'>Drop</button></li>"; }).join("");
+  } else if(tab==="waiting"){
+    rows = waiting.map(w=>{ const c=courseById(w.course), pos=positionOf(w.course,id); return "<li class='schedule-row'><div class='sr-main'><b>"+esc(c.title)+"</b><small>"+w.course+" · Position "+two(pos)+"</small></div><span class='tag waitlist'>Waiting</span><button type='button' class='btn btn-quiet' data-drop='"+w.course+"'>Leave</button></li>"; }).join("");
+  } else if(tab==="dropped"){
+    rows = droppedIds.map(cid=>{ const c=courseById(cid); return "<li class='schedule-row'><div class='sr-main'><b>"+esc(c.title)+"</b><small>"+cid+" · Retained record</small></div><span class='tag closed'>Dropped</span>"+(completed.has(key(cid,id)) ? "<span class='tag neutral'>Completed</span>" : "<button type='button' class='btn btn-quiet' data-enroll='"+cid+"'>Re-enroll</button>")+"</li>"; }).join("");
+  } else {
+    rows = completeIds.map(cid=>{ const c=courseById(cid); return "<li class='schedule-row'><div class='sr-main'><b>"+esc(c.title)+"</b><small>"+cid+" · Accepted prerequisite</small></div><span class='tag neutral'>Passed</span><span></span></li>"; }).join("");
+  }
+  const emptyText = tab==="active" ? ["No active enrollments","Choose a course from the catalog to register."] : tab==="waiting" ? ["No waitlist entries","Join a full course to hold a place in the queue."] : tab==="dropped" ? ["No dropped courses","Dropped courses remain here and can be reactivated if eligible."] : ["No completed prerequisites","Passed courses appear here once they are recorded."];
+  $("enrollBody").innerHTML = rows ? "<ul class='schedule-list'>"+rows+"</ul>" : "<div class='schedule-empty'><b>"+emptyText[0]+"</b>"+emptyText[1]+"</div>";
+}
+
+function renderLog(){
+  $("activityCount").textContent = activity.length + (activity.length===1?" event":" events");
+  $("activityLog").innerHTML = activity.length ? activity.map(a=>"<li class='activity-item'><span class='activity-time'>"+esc(a.time)+"</span><div class='activity-copy'><b>"+esc(a.where)+"</b><span>"+esc(a.message)+"</span></div></li>").join("") : "<li class='log-empty'><b>No activity yet.</b> Enroll, drop or join a waitlist to record outcomes and timestamps here.</li>";
+}
+
+function render(){ renderProfile(); renderCourses(); renderDetail(); renderEnrollments(); renderLog(); }
+
+$("search").addEventListener("input", renderCourses);
+$("sort").addEventListener("change", renderCourses);
+$("reset").addEventListener("click", ()=>{ start(); toast("OK","Sample data restored."); });
+$("enroll").addEventListener("click", ()=>act(enroll, selectedCourse));
+$("drop").addEventListener("click", ()=>act(drop, selectedCourse));
+$("browseBtn").addEventListener("click", ()=>{ $("catalog").scrollIntoView({behavior:"smooth",block:"start"}); $("search").focus({preventScroll:true}); });
+
+const menuBtn=$("menuBtn"), nav=$("nav"), scrim=$("scrim");
+function closeMenu(){ nav.classList.remove("open"); scrim.classList.remove("show"); document.body.classList.remove("menu-open"); menuBtn.setAttribute("aria-expanded","false"); menuBtn.setAttribute("aria-label","Open navigation"); }
+menuBtn.addEventListener("click", ()=>{ const open=!nav.classList.contains("open"); nav.classList.toggle("open",open); scrim.classList.toggle("show",open); document.body.classList.toggle("menu-open",open); menuBtn.setAttribute("aria-expanded",String(open)); menuBtn.setAttribute("aria-label",open?"Close navigation":"Open navigation"); });
+scrim.addEventListener("click", closeMenu);
+nav.querySelectorAll("a").forEach(a=>a.addEventListener("click", closeMenu));
+
+document.addEventListener("click", e=>{
+  const t=e.target.closest("[data-course],[data-filter],[data-tab],[data-enroll],[data-drop]"); if(!t) return;
+  const d=t.dataset;
+  if(d.enroll){ selectedCourse=d.enroll; act(enroll,d.enroll); return; }
+  if(d.drop){ selectedCourse=d.drop; act(drop,d.drop); return; }
+  if(d.course){ selectedCourse=d.course; setBanner("info","SELECTED","Reviewing " + courseById(d.course).title + ". Choose an action to continue."); render(); if(window.matchMedia("(max-width:1000px)").matches) $("detail").scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  if(d.filter){ filter=d.filter; render(); return; }
+  if(d.tab){ tab=d.tab; renderEnrollments(); }
+});
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="/" && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){ e.preventDefault(); $("search").focus(); return; }
+  if(e.key==="Escape"){ closeMenu(); return; }
+  if(e.target.dataset?.tab && ["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){
+    e.preventDefault(); const keys=Object.keys(TABS), i=keys.indexOf(tab);
+    const n=e.key==="Home"?0:e.key==="End"?keys.length-1:(i+(e.key==="ArrowRight"?1:keys.length-1))%keys.length;
+    tab=keys[n]; renderEnrollments(); document.querySelector("#enrollTabs [data-tab='"+tab+"']").focus();
+  }
+});
+
+const clock=$("sysClock"); function tick(){ clock.textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",hour12:false}); } tick(); setInterval(tick,1000);
+if("IntersectionObserver" in window){
+  const links=[...document.querySelectorAll(".main-nav a")], sections=links.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const obs=new IntersectionObserver(entries=>{ entries.forEach(en=>{ if(!en.isIntersecting) return; links.forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+en.target.id)); }); },{rootMargin:"-25% 0px -65% 0px"});
+  sections.forEach(s=>obs.observe(s));
+}
+start();
+</script>
+</body>
+</html>

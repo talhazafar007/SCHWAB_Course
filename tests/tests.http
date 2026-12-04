@@ -1,0 +1,104 @@
+# tests.http - REST API test requests for the CRS z/OS Connect service
+# Run with the IntelliJ HTTP Client, VS Code REST Client, or curl
+# (replace {{baseUrl}} with your z/OS Connect endpoint, e.g.
+#  https://zosconnect.example.com:9443  - no trailing slash).
+#
+# Every enroll/drop request returns HTTP 200; assert on the "outcome"
+# field in the response body (EN/WL/AE/AW/NP/NF/CL/DR/DW/ND/AC/BRT/ER),
+# never on the HTTP status alone. See zosconnect/openapi.yaml.
+#
+# @baseUrl = https://zosconnect.example.com:9443
+
+###
+# 1. List courses
+GET {{baseUrl}}/crs/v1/courses
+Accept: application/json
+
+###
+# 2. Get one course (details, prerequisites, seats)
+GET {{baseUrl}}/crs/v1/courses/C0000002
+Accept: application/json
+
+###
+# 3. Enroll Karen in INTRO TO COBOL (expect outcome EN)
+POST {{baseUrl}}/crs/v1/learners/L000000011/enrollments/C0000001
+Accept: application/json
+
+###
+# 4. Duplicate enroll (expect AE, no new row)
+POST {{baseUrl}}/crs/v1/learners/L000000011/enrollments/C0000001
+Accept: application/json
+
+###
+# 5. Fill the course, then waitlist (expect WL, waitPosition 1)
+POST {{baseUrl}}/crs/v1/learners/L000000012/enrollments/C0000001
+Accept: application/json
+
+###
+POST {{baseUrl}}/crs/v1/learners/L000000003/enrollments/C0000001
+Accept: application/json
+
+###
+# 6. Duplicate waitlist (expect AW)
+POST {{baseUrl}}/crs/v1/learners/L000000003/enrollments/C0000001
+Accept: application/json
+
+###
+# 7. Prerequisite failure (Eve has not completed C0000001; expect NP)
+POST {{baseUrl}}/crs/v1/learners/L000000005/enrollments/C0000002
+Accept: application/json
+
+###
+# 8. Inactive learner (Frank; expect CL with learner-inactive message)
+POST {{baseUrl}}/crs/v1/learners/L000000006/enrollments/C0000005
+Accept: application/json
+
+###
+# 9. Closed course (expect CL with course-closed message)
+POST {{baseUrl}}/crs/v1/learners/L000000007/enrollments/C0000006
+Accept: application/json
+
+###
+# 10. Not found (expect HTTP 200 with outcome NF)
+POST {{baseUrl}}/crs/v1/learners/L000009999/enrollments/C0000001
+Accept: application/json
+
+###
+# Completed course (Alice passed C0000001; expect AC)
+POST {{baseUrl}}/crs/v1/learners/L000000001/enrollments/C0000001
+Accept: application/json
+
+###
+# 11. Get learner
+GET {{baseUrl}}/crs/v1/learners/L000000011
+Accept: application/json
+
+###
+# 12. Learner enrollment history + waitlist (FIFO order)
+GET {{baseUrl}}/crs/v1/learners/L000000011/enrollments
+Accept: application/json
+
+###
+# 13. Drop Liam (expect DR; promotedLearners contains the FIFO head,
+#     e.g. L000000003, skippedCount counts ineligible skips)
+DELETE {{baseUrl}}/crs/v1/learners/L000000012/enrollments/C0000001
+Accept: application/json
+
+###
+# 14. Repeated drop (expect ND, seat count unchanged)
+DELETE {{baseUrl}}/crs/v1/learners/L000000012/enrollments/C0000001
+Accept: application/json
+
+###
+# 15. Drop from waitlist (expect DW)
+DELETE {{baseUrl}}/crs/v1/learners/L000000013/enrollments/C0000001
+Accept: application/json
+
+# ---------------------------------------------------------------------
+# curl equivalents (same requests):
+#
+# curl -s $BASE/crs/v1/courses
+# curl -s $BASE/crs/v1/courses/C0000002
+# curl -s -X POST $BASE/crs/v1/learners/L000000011/enrollments/C0000001
+# curl -s -X DELETE $BASE/crs/v1/learners/L000000012/enrollments/C0000001
+# ---------------------------------------------------------------------

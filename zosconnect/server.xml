@@ -1,0 +1,80 @@
+<!-- ==================================================================== -->
+<!-- server.xml - z/OS Connect service configuration fragment (Liberty)  -->
+<!-- Course Registration System: /crs/v1                                 -->
+<!--                                                                     -->
+<!-- Install: copy this fragment into the z/OS Connect server.xml        -->
+<!-- (or merge the <zosconnect_*> elements), then restart the server.    -->
+<!-- Adjust HOST/PORT/APPLID to your site.  The service properties       -->
+<!-- (service name, CICS transaction, IPIC connection, COMMAREA size)    -->
+<!-- are the <zosconnect_zosConnectService> attributes below.            -->
+<!-- ==================================================================== -->
+<server description="Course Registration z/OS Connect Server">
+
+    <featureManager>
+        <feature>zosconnect-1.0</feature>
+    </featureManager>
+
+    <!-- HTTP endpoint for the REST API -->
+    <httpEndpoint id="crsHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
+
+    <!-- z/OS Connect manager -->
+    <zosconnect_zosConnectManager id="crsManager"/>
+
+    <!--
+      CRS service: maps REST calls to CICS transaction CRSR (program
+      CRSCICS -> CRSENAL) over IPIC connection CRSIPIC.
+      COMMAREA is the 260-byte CRSLINK area (see CRSLINK.cpy).
+      dataOffset/dataLength address the COMMAREA payload inside the
+      IPIC request; adjust if your CICS bridge wraps the COMMAREA.
+    -->
+    <zosconnect_zosConnectService
+        id="crsService"
+        serviceName="CRSService"
+        serviceDescription="Course Registration Service"
+        connection="CRSIPIC"
+        transactionId="CRSR"
+        programName="CRSCICS"
+        commareaLength="260"
+        dataOffset="0"
+        dataLength="260"
+        commitMode="CICS"
+        maxRetries="3"
+        retryOnOutcome="BRT"/>
+
+    <!--
+      Read service for the four GET requests: transaction CRSQ,
+      program CRSINQ, COMMAREA CRSILINK.cpy. INQ-FUNCTION by path:
+      /courses = L, /courses/{id} = C, /learners/{id} = S,
+      /learners/{id}/enrollments = E. INQ-RC 'NF' = HTTP 404,
+      'ER' or 'IV' = HTTP 500.
+    -->
+    <zosconnect_zosConnectService
+        id="crsInquiryService"
+        serviceName="CRSInquiryService"
+        serviceDescription="Course Registration read requests"
+        connection="CRSIPIC"
+        transactionId="CRSQ"
+        programName="CRSINQ"
+        commareaLength="29834"
+        dataOffset="0"
+        dataLength="29834"/>
+
+    <!-- CICS IPIC connection to the CRS region -->
+    <zosconnect_cicsIpicConnection
+        id="CRSIPIC"
+        host="cicshost.example.com"
+        port="5094"
+        applid="ZOSCONN"/>
+
+    <!-- API mapping: REST paths -> service operations.
+         Enroll = POST (Action E), Drop = DELETE (Action D).
+         All business outcomes are returned as HTTP 200 with the
+         outcome code in the body (see openapi.yaml). -->
+    <zosconnect_zosConnectApi
+        id="crsApi"
+        apiName="Course Registration API"
+        apiVersion="1.0"
+        apiSpec="openapi.yaml"
+        serviceRef="crsService"/>
+
+</server>

@@ -1,0 +1,387 @@
+openapi: 3.0.3
+info:
+  title: Course Registration System API
+  version: 1.0.0
+  description: |
+    REST API for the CRS course-registration service on z/OS Connect.
+
+    **All business outcomes return HTTP 200.** The actual result is the
+    `outcome` code in the response body (`EnrollResponse`), never the
+    HTTP status. HTTP 4xx/5xx are reserved for transport/validation
+    failures (bad ID format, malformed request, server error).
+
+    ## Outcome codes (field-for-field CRSLINK COMMAREA mapping)
+    | Code | Meaning |
+    |------|---------|
+    | EN | Enrolled (including reactivation of a dropped enrollment) |
+    | WL | Waitlisted (new live waitlist row) |
+    | AE | Already enrolled (no new row) |
+    | AW | Already waitlisted (no new row) |
+    | NP | Prerequisite not met |
+    | AC | Course already completed |
+    | NF | Learner or course not found |
+    | CL | Course closed OR learner inactive (see `message`) |
+    | DR | Dropped (active enrollment dropped; promotion scan ran) |
+    | DW | Dropped from waitlist (live waitlist row cancelled) |
+    | ND | Not dropped (already dropped / no enrollment; no count change) |
+    | BRT | Blocked - retry transaction (SQLCODE -911/-913; safe to retry) |
+    | ER | Unexpected error (see `sqlCode` / `message`) |
+
+    Promotion: a `DR` frees one seat, then CRSENAL scans the FIFO
+    waitlist (`WAIT_SEQ` order), re-checking eligibility for each
+    learner. Ineligible learners are skipped but keep their queue
+    position (`skipCount` increments, `lastSkipReason` is stamped);
+    the first eligible learner is promoted. `promotedLearners` lists
+    promotions in order. Usually one per drop; an enroll can also
+    promote waiting learners into free seats (at most 10 per call).
+
+    Service properties (also in `server.xml`): the service invokes
+    CICS transaction `CRSR` over IPIC (`CRSIPIC`), program `CRSCICS`
+    -> `CRSENAL`, COMMAREA 260 bytes (`CRSLINK.cpy`), commit mode
+    `C` (CICS owns the transaction; `txnResult` C/R drives
+    SYNCPOINT / SYNCPOINT ROLLBACK in `CRSCICS`).
+
+    The four GET requests are served by program `CRSINQ`
+    (transaction `CRSQ`, COMMAREA `CRSILINK.cpy`). One reply holds at
+    most 40 courses, 10 prerequisites per course, 50 enrollments and
+    50 waitlist entries; there is no paging.
+
+servers:
+  - url: https://{host}:{port}
+    description: z/OS Connect endpoint
+    variables:
+      host:
+        default: zosconnect.example.com
+      port:
+        default: "9443"
+
+paths:
+  /crs/v1/courses:
+    get:
+      summary: List courses
+      operationId: listCourses
+      responses:
+        '200':
+          description: Course list with seats and prerequisites.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseList'
+
+  /crs/v1/courses/{courseId}:
+    get:
+      summary: Get one course
+      operationId: getCourse
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Course detail.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseDetail'
+        '404':
+          description: Course not found (GET only; enroll/drop NF is HTTP 200).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /crs/v1/learners/{learnerId}:
+    get:
+      summary: Get one learner
+      operationId: getLearner
+      parameters:
+        - $ref: '#/components/parameters/LearnerId'
+      responses:
+        '200':
+          description: Learner detail.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnerDetail'
+        '404':
+          description: Learner not found (GET only).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /crs/v1/learners/{learnerId}/enrollments:
+    get:
+      summary: Learner enrollment history and live waitlist
+      operationId: getLearnerEnrollments
+      parameters:
+        - $ref: '#/components/parameters/LearnerId'
+      responses:
+        '200':
+          description: Retained enrollment history plus live waitlist in FIFO order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LearnerEnrollments'
+        '404':
+          description: Learner not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /crs/v1/learners/{learnerId}/enrollments/{courseId}:
+    post:
+      summary: Enroll a learner (Action E)
+      operationId: enroll
+      description: |
+        Enrolls, reactivates a dropped enrollment, or waitlists the
+        learner. Duplicate enrollments return AE/AW with no new row.
+        Always HTTP 200 for business outcomes; see `outcome`.
+      parameters:
+        - $ref: '#/components/parameters/LearnerId'
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Business outcome in the body (EN/WL/AE/AW/NP/NF/CL/AC/BRT/ER).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollResponse'
+        '400':
+          description: Invalid ID format (not a business outcome).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: Drop a learner (Action D)
+      operationId: drop
+      description: |
+        Drops an active enrollment (DR, then FIFO promotion scan),
+        cancels a live waitlist entry (DW), or reports ND with no
+        seat-count change. Always HTTP 200 for business outcomes.
+      parameters:
+        - $ref: '#/components/parameters/LearnerId'
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: Business outcome in the body (DR/DW/ND/NF/BRT/ER).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollResponse'
+        '400':
+          description: Invalid ID format (not a business outcome).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  parameters:
+    LearnerId:
+      name: learnerId
+      in: path
+      required: true
+      description: Learner ID, 10 characters (e.g. L000000001).
+      schema:
+        type: string
+        pattern: '^[A-Z0-9]{10}$'
+        example: L000000001
+    CourseId:
+      name: courseId
+      in: path
+      required: true
+      description: Course ID, 8 characters (e.g. C0000001).
+      schema:
+        type: string
+        pattern: '^[A-Z0-9]{8}$'
+        example: C0000001
+
+  schemas:
+    Course:
+      type: object
+      required: [courseId, title, capacity, enrolledCount, availableSeats, status]
+      properties:
+        courseId:
+          type: string
+          example: C0000001
+        title:
+          type: string
+          example: INTRO TO COBOL
+        description:
+          type: string
+        capacity:
+          type: integer
+          example: 2
+        enrolledCount:
+          type: integer
+          example: 1
+        availableSeats:
+          type: integer
+          description: capacity - enrolledCount.
+          example: 1
+        status:
+          type: string
+          enum: [O, C]
+          description: O=open, C=closed.
+        instructor:
+          type: string
+        prerequisites:
+          type: array
+          items:
+            type: string
+          description: Prerequisite course IDs (all must be completed).
+          example: [C0000001]
+
+    CourseList:
+      type: object
+      properties:
+        courses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Course'
+
+    CourseDetail:
+      type: object
+      properties:
+        course:
+          $ref: '#/components/schemas/Course'
+
+    Learner:
+      type: object
+      required: [learnerId, fullName, status]
+      properties:
+        learnerId:
+          type: string
+          example: L000000001
+        fullName:
+          type: string
+          example: ALICE ANDERSON
+        email:
+          type: string
+        status:
+          type: string
+          enum: [A, I]
+          description: A=active, I=inactive.
+
+    LearnerDetail:
+      type: object
+      properties:
+        learner:
+          $ref: '#/components/schemas/Learner'
+
+    Enrollment:
+      type: object
+      properties:
+        courseId:
+          type: string
+        title:
+          type: string
+        status:
+          type: string
+          enum: [A, D]
+          description: A=active, D=dropped (retained).
+        source:
+          type: string
+          enum: [D, W]
+          description: D=direct, W=waitlist-promoted.
+        enrolledTs:
+          type: string
+          format: date-time
+          nullable: true
+        droppedTs:
+          type: string
+          format: date-time
+          nullable: true
+        promotedTs:
+          type: string
+          format: date-time
+          nullable: true
+
+    WaitlistEntry:
+      type: object
+      properties:
+        courseId:
+          type: string
+        title:
+          type: string
+        waitSeq:
+          type: integer
+          format: int64
+          description: Db2 identity; FIFO order key.
+        waitPosition:
+          type: integer
+          description: 1-based position among live waitlist rows.
+        skipCount:
+          type: integer
+          description: Times skipped as ineligible (position preserved).
+        lastSkipTs:
+          type: string
+          format: date-time
+          nullable: true
+        lastSkipReason:
+          type: string
+          nullable: true
+
+    LearnerEnrollments:
+      type: object
+      properties:
+        learner:
+          $ref: '#/components/schemas/Learner'
+        enrollments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Enrollment'
+        waitlist:
+          type: array
+          items:
+            $ref: '#/components/schemas/WaitlistEntry'
+
+    EnrollResponse:
+      type: object
+      description: Direct mapping of the CRSLINK COMMAREA fields.
+      required: [outcome]
+      properties:
+        outcome:
+          type: string
+          enum: [EN, WL, AE, AW, NP, NF, CL, DR, DW, ND, AC, BRT, ER]
+        waitPosition:
+          type: integer
+          description: 1-based FIFO position, 0 when not waitlisted.
+        promotedCount:
+          type: integer
+        skippedCount:
+          type: integer
+          description: Ineligible waitlisters skipped by the promotion scan.
+        promotedLearners:
+          type: array
+          items:
+            type: string
+          description: PROMOTED-LEARNER / PRO-30 entries, in promotion order.
+        promoted:
+          type: array
+          items:
+            type: object
+            properties:
+              learnerId:
+                type: string
+              result:
+                type: string
+                example: EN
+        sqlCode:
+          type: integer
+          description: Last Db2 SQLCODE (0 = ok).
+        message:
+          type: string
+        txnResult:
+          type: string
+          enum: [C, R]
+          description: C=committable, R=rolled back / must roll back.
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        httpStatus:
+          type: integer

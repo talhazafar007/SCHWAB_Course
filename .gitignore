@@ -1,0 +1,11 @@
+# Local-only documents: never push
+docs/
+*.pdf
+
+# Java build output
+*.class
+out/
+sources.txt
+
+# Copy of slice/ prepared for hand-in
+submission/
